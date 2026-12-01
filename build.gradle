@@ -33,7 +33,9 @@ tableau {
 // removed before nested type declarations. We also restore blank-line separators.
 tasks.matching { it.name == 'neoFormPatch' }.configureEach {
     doFirst {
-        def decompileJar = project.file("build/neoForm/neoFormJoined26.3-1/steps/decompile/outputs.jar")
+        // Port 26.1.2: NeoForge's 26.1.2 patches still expect the @OnlyIn lines, so this fix is 26.3-only.
+        if (!project.property('minecraft.version').toString().startsWith('26.3')) return
+        def decompileJar = new File(project.file("build/neoForm").listFiles()?.find { it.name.startsWith("neoFormJoined") } ?: project.file("build/neoForm/missing"), "steps/decompile/outputs.jar")
         if (!decompileJar.exists()) return
 
         def workDir = new File(project.buildDir, "onlyin-fix")
@@ -79,7 +81,7 @@ tasks.matching { it.name == 'neoFormPatch' }.configureEach {
 // Apply that single AT line to the transformed source before recompiling.
 tasks.matching { it.name == 'neoFormRecompile' }.configureEach {
     doFirst {
-        def holderSet = project.file("build/neoForm/neoFormJoined26.3-1/steps/transformSource/transformed/net/minecraft/core/HolderSet.java")
+        def holderSet = new File(project.file("build/neoForm").listFiles()?.find { it.name.startsWith("neoFormJoined") } ?: project.file("build/neoForm/missing"), "steps/transformSource/transformed/net/minecraft/core/HolderSet.java")
         if (!holderSet.exists()) return
         def text = holderSet.text
         def fixed = text.replaceFirst(
