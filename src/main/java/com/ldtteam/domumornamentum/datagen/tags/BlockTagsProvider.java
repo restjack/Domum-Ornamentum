@@ -3,7 +3,10 @@ package com.ldtteam.domumornamentum.datagen.tags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.TagAppender;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import com.ldtteam.domumornamentum.datagen.DatagenContext;
 
@@ -27,5 +30,9 @@ public abstract class BlockTagsProvider extends TagsProvider<Block> {
         DatagenContext existingFileHelper
     ) {
         super(output, Registries.BLOCK, lookupProvider, parentProvider, modId);
+    }
+
+    protected TagAppender<ResourceKey<Block>, Block> tag(final TagKey<Block> tag) {
+        return TagAppender.forBuilder(this.getOrCreateRawBuilder(tag));
     }
 }

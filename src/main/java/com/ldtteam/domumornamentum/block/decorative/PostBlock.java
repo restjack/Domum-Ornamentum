@@ -44,6 +44,14 @@ public class PostBlock extends AbstractPostBlock<PostBlock> implements IMaterial
 
     private final List<ItemStack> fillItemGroupCache = Lists.newArrayList();
 
+    public static final com.mojang.serialization.MapCodec<PostBlock> CODEC = simpleCodec(PostBlock::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<PostBlock> codec()
+    {
+        return CODEC;
+    }
+
     public PostBlock(final Properties props)
     {
         super(props.mapColor(MapColor.WOOD).strength(3.0F));

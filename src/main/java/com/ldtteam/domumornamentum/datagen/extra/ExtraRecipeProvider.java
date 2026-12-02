@@ -3,34 +3,42 @@ package com.ldtteam.domumornamentum.datagen.extra;
 import com.ldtteam.domumornamentum.block.ModBlocks;
 import com.ldtteam.domumornamentum.block.decorative.ExtraBlock;
 import com.ldtteam.domumornamentum.block.types.ExtraBlockType;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.world.item.crafting.Recipe;
+import com.ldtteam.domumornamentum.util.Constants;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import com.ldtteam.domumornamentum.datagen.global.DomumRecipeProvider;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 
-
-public class ExtraRecipeProvider extends DomumRecipeProvider
+public class ExtraRecipeProvider extends RecipeProvider
 {
-    public ExtraRecipeProvider(final BootstrapContext<Recipe<?>> recipes, final BootstrapContext<Advancement> advancements)
+    public ExtraRecipeProvider(Provider lookupProvider, RecipeOutput recipeOutput)
     {
-        super(recipes, advancements);
+        super(lookupProvider, recipeOutput);
     }
 
     @Override
     protected void buildRecipes() {
-        ModBlocks.getInstance().getExtraTopBlocks().forEach(extraBlock -> extraBlockRecipe(this.output, extraBlock));
+        ModBlocks.getInstance().getExtraTopBlocks().forEach(extraBlock -> extraBlockRecipe(extraBlock));
     }
 
-    private void extraBlockRecipe(RecipeOutput writer, ExtraBlock extraBlock) {
+    private ItemLike getDyeItem(DyeColor color) {
+        final String dyeName = color.getName() + "_dye";
+        final Identifier dyeId = Identifier.fromNamespaceAndPath("minecraft", dyeName);
+        return BuiltInRegistries.ITEM.get(dyeId).map(Holder::value).orElseThrow();
+    }
+
+    private void extraBlockRecipe(ExtraBlock extraBlock) {
         final ExtraBlockType type = extraBlock.getType();
-        final ShapedRecipeBuilder builder = shaped(RecipeCategory.TOOLS, extraBlock, 4);
+        final ShapedRecipeBuilder builder = this.shaped(RecipeCategory.TOOLS, extraBlock, 4);
         builder.pattern("X X");
         builder.pattern(" Z ");
         builder.pattern("X X");
@@ -38,17 +46,25 @@ public class ExtraRecipeProvider extends DomumRecipeProvider
         if (type.getColor() == null) {
             builder.define('Z', type.getMaterial());
         } else {
-            builder.define('Z', dyeItemFor(type.getColor()));
+            builder.define('Z', getDyeItem(type.getColor()));
         }
-        builder.unlockedBy("has_material", has(type.getMaterial()));
+        builder.unlockedBy("has_material", this.has(type.getMaterial()));
         if (type.getColor() != null) {
-            builder.unlockedBy("has_dye", has(dyeItemFor(type.getColor())));
+            builder.unlockedBy("has_dye", this.has(getDyeItem(type.getColor())));
         }
-        builder.save(writer);
+        final String itemName = BuiltInRegistries.ITEM.getKey(extraBlock.asItem().asItem()).getPath();
+        builder.save(this.output);
     }
 
-    private static Item dyeItemFor(final DyeColor color) {
-        return Items.DYE.pick(color);
+    public static void register(GatherDataEvent.Server event)
+    {
+        event.addProvider(new RecipeProvider.Runner(event.getGenerator().getPackOutput(), event.getLookupProvider()) {
+            @Override
+            protected RecipeProvider createRecipeProvider(net.minecraft.core.HolderLookup.Provider registries, RecipeOutput output) {
+                return new ExtraRecipeProvider(registries, output);
+            }
+            @Override
+            public String getName() { return "Extra Recipe Provider"; }
+        });
     }
-
 }

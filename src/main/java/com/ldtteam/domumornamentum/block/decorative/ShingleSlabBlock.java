@@ -107,6 +107,14 @@ public class ShingleSlabBlock extends AbstractBlockDirectional<ShingleSlabBlock>
     /**
      * Constructor for the TimberFrame
      */
+    public static final com.mojang.serialization.MapCodec<ShingleSlabBlock> CODEC = simpleCodec(ShingleSlabBlock::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<ShingleSlabBlock> codec()
+    {
+        return CODEC;
+    }
+
     public ShingleSlabBlock(final Properties props)
     {
         super(props.mapColor(MapColor.WOOD).strength(BLOCK_HARDNESS, RESISTANCE));

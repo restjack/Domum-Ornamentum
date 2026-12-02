@@ -2,20 +2,23 @@
   "type": "minecraft:block",
   "pools": [
     {
+      "bonus_rolls": 0.0,
       "entries": [
         {
           "type": "minecraft:item",
-          "modifier": {
-            "type": "minecraft:copy_components",
-            "include": [
-              "domum_ornamentum:texture_data"
-            ],
-            "source": "block_entity"
-          },
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "domum_ornamentum:texture_data"
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "domum_ornamentum:center_light"
         }
       ],
-      "rolls": 1
+      "rolls": 1.0
     }
   ],
   "random_sequence": "domum_ornamentum:blocks/center_light"

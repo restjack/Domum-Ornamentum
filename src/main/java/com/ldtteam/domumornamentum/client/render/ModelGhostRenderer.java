@@ -125,7 +125,7 @@ public final class ModelGhostRenderer {
 
         poseStack.pushPose();
         // Offset/scale by an unnoticeable amount to prevent z-fighting
-        final Vec3 camera = mc.gameRenderer.mainCamera().position();
+        final Vec3 camera = mc.gameRenderer.getMainCamera().position();
         poseStack.translate(
             targetedRenderPos.x - camera.x - 0.000125F,
             targetedRenderPos.y - camera.y + 0.000125F,

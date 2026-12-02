@@ -90,3 +90,14 @@ tasks.matching { it.name == 'neoFormRecompile' }.configureEach {
         if (fixed != text) holderSet.text = fixed
     }
 }
+
+// Port 26.1.2: Tableau passes no serverData arguments on this NeoForge (clientData gets them), so name them here.
+runs {
+    configureEach { run ->
+        if (run.name == 'serverData') {
+            run.programArguments.addAll('--mod', 'domum_ornamentum', '--server',
+                '--output', file('src/datagen/generated/domum_ornamentum').absolutePath,
+                '--existing', file('src/main/resources').absolutePath)
+        }
+    }
+}

@@ -53,6 +53,14 @@ public class PanelBlock extends AbstractPanelBlockTrapdoor<PanelBlock> implement
 
     private final List<ItemStack> fillItemGroupCache = Lists.newArrayList();
 
+    public static final com.mojang.serialization.MapCodec<PanelBlock> CODEC = simpleCodec(PanelBlock::new);
+
+    @Override
+    protected com.mojang.serialization.MapCodec<PanelBlock> codec()
+    {
+        return CODEC;
+    }
+
     public PanelBlock(final Properties props)
     {
         super(props.mapColor(MapColor.WOOD).strength(3.0F).noOcclusion().isValidSpawn((state, blockGetter, pos, type) -> false));

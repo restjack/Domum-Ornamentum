@@ -2,22 +2,21 @@ package com.ldtteam.domumornamentum.datagen.global;
 
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlock;
 import com.ldtteam.domumornamentum.util.Constants;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeOutput;
-import com.ldtteam.domumornamentum.datagen.global.DomumRecipeProvider;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.data.recipes.RecipeProvider;
 
 import java.util.Objects;
 
-public class MateriallyTexturedBlockRecipeProvider extends DomumRecipeProvider
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import org.jspecify.annotations.NonNull;
+
+public class MateriallyTexturedBlockRecipeProvider extends RecipeProvider
 {
 
-    public MateriallyTexturedBlockRecipeProvider(final BootstrapContext<Recipe<?>> recipes, final BootstrapContext<Advancement> advancements)
-    {
-        super(recipes, advancements);
+    public MateriallyTexturedBlockRecipeProvider(Provider lookupProvider, RecipeOutput recipeOutput) {
+        super(lookupProvider, recipeOutput);
     }
 
     @Override
@@ -31,4 +30,17 @@ public class MateriallyTexturedBlockRecipeProvider extends DomumRecipeProvider
                 }
         );
     }
+
+    public static void register(GatherDataEvent.Server event)
+    {
+        event.addProvider(new RecipeProvider.Runner(event.getGenerator().getPackOutput(), event.getLookupProvider()) {
+            @Override
+            protected @NonNull RecipeProvider createRecipeProvider(net.minecraft.core.HolderLookup.@NonNull Provider registries, @NonNull RecipeOutput output) {
+                return new MateriallyTexturedBlockRecipeProvider(registries, output);
+            }
+            @Override
+            public @NonNull String getName() { return "MateriallyTexturedBlockRecipeProvider"; }
+        });
+    }
+
 }

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "domum_ornamentum:blockbarreldeco_standing"
+        "recipe": "domum_ornamentum:blockbarreldeco_standing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

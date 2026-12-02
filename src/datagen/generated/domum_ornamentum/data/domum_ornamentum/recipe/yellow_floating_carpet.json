@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "group": "floating_carpets",
   "ingredients": [
     "minecraft:yellow_wool",

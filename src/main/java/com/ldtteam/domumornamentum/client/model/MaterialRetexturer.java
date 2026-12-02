@@ -121,9 +121,9 @@ public final class MaterialRetexturer
         final BakedQuad.MaterialInfo targetInfo = targetQuad.materialInfo();
         return new MutableQuad()
             .setFrom(source)
-            .setSpriteAndMoveUv(targetInfo.sprite(), targetInfo.layer(), targetInfo.itemRenderType(), targetInfo.itemGlintRenderType(), targetInfo.itemGlintSpecialRenderType())
+            .setSpriteAndMoveUv(targetInfo.sprite(), targetInfo.layer(), targetInfo.itemRenderType())
             .setTintIndex(MaterialTints.remapTintIndex(textureData, target, targetInfo.tintIndex()))
-            .setShadeOverride(targetInfo.shadeDirectionOverride())
+            .setShade(targetInfo.shade())
             .setLightEmission(targetInfo.lightEmission())
             .setAmbientOcclusion(targetInfo.ambientOcclusion())
             .toBakedQuad();

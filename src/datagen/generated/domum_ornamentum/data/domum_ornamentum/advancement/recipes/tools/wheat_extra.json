@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "domum_ornamentum:wheat_extra"
+        "recipe": "domum_ornamentum:wheat_extra"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -26,7 +26,6 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
@@ -72,8 +71,6 @@ public final class MateriallyTexturedItemModel implements ItemModel
     private final ModelRenderProperties properties;
     private final Matrix4fc transformation;
     private final ConcurrentMap<MaterialTextureData, QuadCollection> retexturedQuads = new ConcurrentHashMap<>();
-    /** MC 26.3: item layers take pre-split (solid/translucent) quads; cache the split per quad collection. */
-    private final ConcurrentMap<QuadCollection, ItemQuads> itemQuads = new ConcurrentHashMap<>();
     private final ConcurrentMap<Block, TargetTextures> targetTextures = new ConcurrentHashMap<>();
     /** Target blocks whose texture load already failed once and was logged, so a retry every frame stays quiet. */
     private static final Set<Block> LOGGED_LOAD_FAILURES = ConcurrentHashMap.newKeySet();
@@ -177,7 +174,7 @@ public final class MateriallyTexturedItemModel implements ItemModel
         {
             remapParticleMaterial(layer, textureData);
         }
-        layer.setQuads(cacheable ? this.itemQuads.computeIfAbsent(quads, q -> ItemQuads.split(q.getAll())) : ItemQuads.split(quads.getAll()));
+        layer.prepareQuadList().addAll(quads.getAll());
         if (quads.hasMaterialFlag(BakedQuad.FLAG_ANIMATED))
         {
             output.setAnimated();

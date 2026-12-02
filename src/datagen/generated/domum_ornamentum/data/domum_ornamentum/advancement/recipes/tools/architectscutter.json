@@ -33,7 +33,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "domum_ornamentum:architectscutter"
+        "recipe": "domum_ornamentum:architectscutter"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

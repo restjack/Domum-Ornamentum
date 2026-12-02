@@ -32,7 +32,7 @@ public class WallCompatibilityTagProvider extends BlockTagsProvider
         return "Wall Compatibility Tag Provider";
     }
 
-    private void addBlocks(final net.minecraft.data.tags.TagAppender<net.minecraft.world.level.block.Block> appender, final net.minecraft.world.level.block.Block... blocks)
+    private void addBlocks(final net.minecraft.data.tags.TagAppender<net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block>, net.minecraft.world.level.block.Block> appender, final net.minecraft.world.level.block.Block... blocks)
     {
         for (final var block : blocks)
         {
