@@ -104,7 +104,10 @@ public final class ModCreativeTabs {
 
                 if (itemLike instanceof ICachedItemGroupBlock cachedItemGroupBlock) {
                     final NonNullList<ItemStack> stacks = NonNullList.create();
-                    cachedItemGroupBlock.fillItemCategory(stacks);
+                    synchronized (ICachedItemGroupBlock.CACHE_LOCK)
+                    {
+                        cachedItemGroupBlock.fillItemCategory(stacks);
+                    }
                     stacks.forEach(this::accept);
                 }
                 else

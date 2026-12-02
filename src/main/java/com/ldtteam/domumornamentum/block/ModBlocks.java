@@ -415,7 +415,10 @@ public final class ModBlocks implements IModBlocks {
                         if (blockitem.getBlock() instanceof ICachedItemGroupBlock cachedItemGroupBlock)
                         {
                             final NonNullList<ItemStack> stacks = NonNullList.create();
-                            cachedItemGroupBlock.fillItemCategory(stacks);
+                            synchronized (ICachedItemGroupBlock.CACHE_LOCK)
+                            {
+                                cachedItemGroupBlock.fillItemCategory(stacks);
+                            }
 
                             for (final ItemStack stack : stacks)
                             {
