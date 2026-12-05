@@ -70,7 +70,7 @@ public class TrapdoorBlock extends AbstractBlockTrapdoor<TrapdoorBlock> implemen
     }
 
     @Override
-    public void fillItemCategory(final @NotNull NonNullList<ItemStack> items)
+    public synchronized void fillItemCategory(final @NotNull NonNullList<ItemStack> items)
     {
         if (!fillItemGroupCache.isEmpty())
         {
@@ -108,7 +108,7 @@ public class TrapdoorBlock extends AbstractBlockTrapdoor<TrapdoorBlock> implemen
     }
 
     @Override
-    public void resetCache()
+    public synchronized void resetCache()
     {
         fillItemGroupCache.clear();
     }

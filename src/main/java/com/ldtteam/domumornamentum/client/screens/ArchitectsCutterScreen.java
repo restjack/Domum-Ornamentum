@@ -106,7 +106,7 @@ public class ArchitectsCutterScreen extends AbstractContainerScreen<ArchitectsCu
         {
             if (variantIndexCache == -1)
             {
-                variantIndexCache = ModBlocks.getInstance().itemGroups.size();
+                variantIndexCache = ModBlocks.getInstance().getOrComputeItemGroups().size();
             }
             (this.menu).clickMenuButton(Objects.requireNonNull(Objects.requireNonNull(this.minecraft).player), variantIndexCache);
             Objects.requireNonNull(this.minecraft.gameMode).handleInventoryButtonClick(this.menu.containerId, variantIndexCache);
@@ -333,10 +333,10 @@ public class ArchitectsCutterScreen extends AbstractContainerScreen<ArchitectsCu
                 int rowIndex = index - this.recipeIndexOffset;
                 double mouseXOffset = mouseX - (double)(leftOffset + rowIndex % 10 * CUTTER_RECIPE_W);
                 double mouseYOffset = mouseY - (double)(topOffset + rowIndex / 10 * CUTTER_RECIPE_H);
-                if (mouseXOffset >= 0.0D && mouseYOffset >= 0.0D && mouseXOffset < CUTTER_RECIPE_W && mouseYOffset < CUTTER_RECIPE_H && (this.menu).clickMenuButton(Objects.requireNonNull(Objects.requireNonNull(this.minecraft).player), index + ModBlocks.getInstance().itemGroups.size())) {
+                if (mouseXOffset >= 0.0D && mouseYOffset >= 0.0D && mouseXOffset < CUTTER_RECIPE_W && mouseYOffset < CUTTER_RECIPE_H && (this.menu).clickMenuButton(Objects.requireNonNull(Objects.requireNonNull(this.minecraft).player), index + ModBlocks.getInstance().getOrComputeItemGroups().size())) {
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
-                    Objects.requireNonNull(this.minecraft.gameMode).handleInventoryButtonClick(this.menu.containerId, index + ModBlocks.getInstance().itemGroups.size());
-                    variantIndexCache = index + ModBlocks.getInstance().itemGroups.size();
+                    Objects.requireNonNull(this.minecraft.gameMode).handleInventoryButtonClick(this.menu.containerId, index + ModBlocks.getInstance().getOrComputeItemGroups().size());
+                    variantIndexCache = index + ModBlocks.getInstance().getOrComputeItemGroups().size();
                     return true;
                 }
             }

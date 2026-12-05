@@ -106,7 +106,7 @@ public class FramedLightBlock extends AbstractBlock<FramedLightBlock> implements
     }
 
     @Override
-    public void resetCache()
+    public synchronized void resetCache()
     {
         fillItemGroupCache.clear();
     }
@@ -144,7 +144,7 @@ public class FramedLightBlock extends AbstractBlock<FramedLightBlock> implements
     }
 
     @Override
-    public void fillItemCategory(final @NotNull NonNullList<ItemStack> items) {
+    public synchronized void fillItemCategory(final @NotNull NonNullList<ItemStack> items) {
         fillDOItemCategory(this, items, fillItemGroupCache);
     }
 }

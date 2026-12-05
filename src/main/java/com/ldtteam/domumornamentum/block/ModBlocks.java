@@ -222,7 +222,7 @@ public final class ModBlocks implements IModBlocks {
      * A sorted map would silently replace that presentation order with the
      * registry's lexical order whenever the 26.2 item registry is rebuilt.
      */
-    public Map<Identifier, List<ItemStack>> itemGroups = new LinkedHashMap<>();
+    public volatile Map<Identifier, List<ItemStack>> itemGroups = new LinkedHashMap<>();
 
     /**
      * Private constructor to hide the implicit public one.
@@ -401,24 +401,24 @@ public final class ModBlocks implements IModBlocks {
 
     /**
      * Get or compute the item group specifics.
+     * Synchronized and published as an unmodifiable map once built: the client screen, JEI and the
+     * server-side container can all ask at the same time in single player.
      * @return the item group.
      */
-    public Map<Identifier, List<ItemStack>> getOrComputeItemGroups()
+    public synchronized Map<Identifier, List<ItemStack>> getOrComputeItemGroups()
     {
         if (itemGroups.isEmpty())
         {
+            final Map<Identifier, List<ItemStack>> built = new LinkedHashMap<>();
             BuiltInRegistries.ITEM.forEach(item -> {
                 if (item instanceof IDoItem)
                 {
-                    final List<ItemStack> itemList = itemGroups.getOrDefault(((IDoItem) item).getGroup(), new ArrayList<>());
+                    final List<ItemStack> itemList = built.getOrDefault(((IDoItem) item).getGroup(), new ArrayList<>());
                     if (item instanceof BlockItem blockitem && blockitem.getBlock() instanceof IMateriallyTexturedBlock texturedBlock) {
                         if (blockitem.getBlock() instanceof ICachedItemGroupBlock cachedItemGroupBlock)
                         {
                             final NonNullList<ItemStack> stacks = NonNullList.create();
-                            synchronized (ICachedItemGroupBlock.CACHE_LOCK)
-                            {
-                                cachedItemGroupBlock.fillItemCategory(stacks);
-                            }
+                            cachedItemGroupBlock.fillItemCategory(stacks);
 
                             for (final ItemStack stack : stacks)
                             {
@@ -430,18 +430,18 @@ public final class ModBlocks implements IModBlocks {
                             itemList.add(process(new ItemStack(item), texturedBlock));
                         }
                     }
-                    itemGroups.put(((IDoItem) item).getGroup(), SortedBlocks.sortItems(itemList));
+                    built.put(((IDoItem) item).getGroup(), SortedBlocks.sortItems(itemList));
                 }
             });
 
-            final Map<Identifier, List<ItemStack>> itemGroupMap = itemGroups;
-            final List<Identifier> ids = new ArrayList<>(itemGroupMap.keySet());
+            final List<Identifier> ids = new ArrayList<>(built.keySet());
             SortedBlocks.sortGroups(ids);
-            itemGroups = new LinkedHashMap<>();
+            final Map<Identifier, List<ItemStack>> sorted = new LinkedHashMap<>();
             for (final Identifier id : ids)
             {
-                itemGroups.put(id, itemGroupMap.get(id));
+                sorted.put(id, built.get(id));
             }
+            itemGroups = Collections.unmodifiableMap(sorted);
         }
         return itemGroups;
     }

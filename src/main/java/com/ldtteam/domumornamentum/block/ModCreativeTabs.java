@@ -6,13 +6,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Set;
 
 import static com.ldtteam.domumornamentum.util.Constants.MOD_ID;
 
@@ -82,21 +79,14 @@ public final class ModCreativeTabs {
 
         @Override
         public void accept(@NotNull CreativeModeTab.ItemDisplayParameters featureFlagSet, @NotNull final CreativeModeTab.Output output) {
-            delegate.accept(featureFlagSet, new Output(output, ItemStackLinkedSet.createTypeAndComponentsSet()));
+            delegate.accept(featureFlagSet, new Output(output));
         }
 
-        /**
-         * Drops repeated stacks. The blocks' fillItemCategory caches are not thread-safe: two tab builds
-         * at once (JEI + opening the inventory) can each fill the same cache, leaving every entry twice,
-         * and NeoForge then throws "Stack ... has already been added to the tab" and crashes the client.
-         */
-        private record Output(CreativeModeTab.Output delegate, Set<ItemStack> seen) implements CreativeModeTab.Output {
+        private record Output(CreativeModeTab.Output delegate) implements CreativeModeTab.Output {
 
             @Override
             public void accept(@NotNull ItemStack stack, CreativeModeTab.@NotNull TabVisibility visibility) {
-                if (seen.add(stack)) {
-                    delegate.accept(stack, visibility);
-                }
+                delegate.accept(stack, visibility);
             }
 
             @Override
@@ -104,15 +94,12 @@ public final class ModCreativeTabs {
 
                 if (itemLike instanceof ICachedItemGroupBlock cachedItemGroupBlock) {
                     final NonNullList<ItemStack> stacks = NonNullList.create();
-                    synchronized (ICachedItemGroupBlock.CACHE_LOCK)
-                    {
-                        cachedItemGroupBlock.fillItemCategory(stacks);
-                    }
-                    stacks.forEach(this::accept);
+                    cachedItemGroupBlock.fillItemCategory(stacks);
+                    stacks.forEach(stack -> delegate.accept(stack.copy()));  // copies: the block caches its stacks
                 }
                 else
                 {
-                    accept(new ItemStack(itemLike));
+                    delegate.accept(itemLike);
                 }
             }
         }

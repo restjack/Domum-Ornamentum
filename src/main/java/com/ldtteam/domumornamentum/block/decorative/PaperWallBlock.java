@@ -84,7 +84,7 @@ public class PaperWallBlock extends AbstractBlockPane<PaperWallBlock> implements
     }
 
     @Override
-    public void resetCache()
+    public synchronized void resetCache()
     {
         fillItemGroupCache.clear();
     }
@@ -125,7 +125,7 @@ public class PaperWallBlock extends AbstractBlockPane<PaperWallBlock> implements
     }
 
     @Override
-    public void fillItemCategory(final @NotNull NonNullList<ItemStack> items)
+    public synchronized void fillItemCategory(final @NotNull NonNullList<ItemStack> items)
     {
         fillDOItemCategory(this, items, fillItemGroupCache);
     }

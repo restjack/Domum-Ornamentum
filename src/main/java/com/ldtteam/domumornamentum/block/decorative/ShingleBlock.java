@@ -115,7 +115,7 @@ public class ShingleBlock extends AbstractBlockStairs<ShingleBlock> implements I
     }
 
     @Override
-    public void resetCache()
+    public synchronized void resetCache()
     {
         fillItemGroupCache.clear();
     }
@@ -153,7 +153,7 @@ public class ShingleBlock extends AbstractBlockStairs<ShingleBlock> implements I
     }
 
     @Override
-    public void fillItemCategory(final @NotNull NonNullList<ItemStack> items) {
+    public synchronized void fillItemCategory(final @NotNull NonNullList<ItemStack> items) {
         fillDOItemCategory(this, items, fillItemGroupCache);
     }
 }
