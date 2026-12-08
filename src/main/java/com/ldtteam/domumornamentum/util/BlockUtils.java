@@ -3,12 +3,10 @@ package com.ldtteam.domumornamentum.util;
 import com.ldtteam.domumornamentum.entity.block.AbstractMateriallyTexturedBlockEntity;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,8 +50,9 @@ public class BlockUtils
         }
 
         final ItemStack result = new ItemStack(blockEntity.getBlockState().getBlock());
-        CompoundTag blockEntityTag = texturedBlockEntity.saveWithoutMetadata(provider);
-        result.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(texturedBlockEntity.getType(), blockEntityTag));
+        // Like 1.21's saveToItem: the materials go on the item as its texture-data component, the same as the
+        // Architect's Cutter output, so a requested stack matches a crafted one (and broken blocks keep their materials).
+        result.applyComponents(texturedBlockEntity.collectComponents());
 
         if (blockStateProperties.length > 0)
         {
